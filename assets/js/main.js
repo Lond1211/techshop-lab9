@@ -62,6 +62,25 @@ const container =
   document.querySelector(".product-grid") || document.querySelector(".products-grid");
 const priceFormatter = new Intl.NumberFormat("uk-UA");
 
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function fetchProducts(shouldFail = false) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      await delay(1500);
+      if (shouldFail) {
+        reject(new Error("Не вдалося підключитися до бази даних"));
+        return;
+      }
+      resolve(products);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
 function loadCart() {
   try {
     const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -75,7 +94,7 @@ function saveCart() {
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
   } catch {
-    // Ігноруємо помилки квоти або приватного режиму
+    // Ігноруємо помилки сховища
   }
 }
 
@@ -130,8 +149,24 @@ function updateUI() {
   console.log("Загальна сума:", calculateTotal(), "грн");
 }
 
-renderProducts(products, container);
-updateUI();
+async function initShop() {
+  const loader = document.getElementById("loader");
+
+  if (loader) loader.classList.remove("hidden");
+  if (container) container.innerHTML = "";
+
+  try {
+    const data = await fetchProducts(false);
+    if (loader) loader.classList.add("hidden");
+    renderProducts(data, container);
+    updateUI();
+  } catch (error) {
+    if (loader) loader.classList.add("hidden");
+    if (container) {
+      container.innerHTML = `<p class="error">Помилка: ${error.message}</p>`;
+    }
+  }
+}
 
 if (container) {
   container.addEventListener("click", (event) => {
@@ -144,3 +179,5 @@ if (container) {
     addToCart(selectedProduct);
   });
 }
+
+initShop();
