@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechShop - Оформлення замовлення</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <h1>TechShop</h1>
+        <nav>
+            <button class="menu-toggle" aria-label="Відкрити меню">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="28" height="28">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+            <ul>
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="#">Товари</a></li>
+                <li><a href="#">Про нас</a></li>
+                <li><a href="#">Контакти</a></li>
+            </ul>
+            <a href="checkout.html" class="btn btn-cart">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zb" />
+                </svg> Кошик
+            </a>
+        </nav>
+    </header>
+
+    <main class="container" style="padding: 40px 5%;">
+        <section class="checkout-box">
+            <form action="#" method="post" class="checkout-form">
+                <h2>Оформлення замовлення</h2>
+                <fieldset>
+                    <legend>1. Особисті дані</legend>
+                    <div class="form-group">
+                        <label for="fullName">ПІБ:</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Іванов Іван Іванович" />
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" required placeholder="example@mail.com" />
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Телефон:</label>
+                        <input type="tel" id="phone" name="phone" pattern="[\+]\d{2}\d{10}" placeholder="+380991234567" required title="Формат: +380XXXXXXXXX" />
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>2. Спосіб доставки</legend>
+                    <div class="form-radio">
+                        <input type="radio" id="deliveryNova" name="delivery" value="nova_poshta" checked />
+                        <label for="deliveryNova">Нова Пошта</label>
+                    </div>
+                    <div class="form-radio">
+                        <input type="radio" id="deliveryCourier" name="delivery" value="courier" />
+                        <label for="deliveryCourier">Кур'єр за адресою</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">Місто:</label>
+                        <select id="city" name="city">
+                    <option value="kyiv">Київ</option>
+                    <option value="lviv">Львів</option>
+                    <option value="odesa">Одеса</option>
+                  </select>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>3. Додатково</legend>
+                    <div class="form-group">
+                        <label for="comment">Коментар до замовлення:</label>
+                        <textarea id="comment" name="comment" rows="4" placeholder="Ваші побажання..."></textarea>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="terms" name="terms" required />
+                        <label for="terms">Я погоджуюсь з правилами магазину</label>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-submit">Підтвердити замовлення</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-info">
+            <p>&copy; 2026 TechShop</p>
+            <ul class="social-links">
+                <li>
+                    <a href="#" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069ZM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0Zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881Z"/>
+                    </svg>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12Z"/>
+                    </svg>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Telegram">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11.944 0C5.344 0 0 5.344 0 11.944c0 6.6 5.344 11.944 11.944 11.944 6.6 0 11.944-5.344 11.944-11.944C23.888 5.344 18.544 0 11.944 0Zm5.512 8.392-1.88 8.856c-.144.648-.528.808-1.072.504l-2.864-2.112-1.384 1.336c-.152.152-.28.28-.576.28l.208-2.928 5.336-4.824c.232-.208-.048-.32-.36-.112L7.6 13.024l-2.84-.888c-.616-.192-.632-.616.128-.912l11.104-4.28c.512-.184.96.12.764 1.448Z"/>
+                    </svg>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="newsletter">
+            <h3>Підписка на новини</h3>
+            <form>
+                <input type="email" placeholder="Ваш email" required>
+                <button type="submit" class="btn">Підписатися</button>
+            </form>
+        </div>
+    </footer>
+
+</body>
+
+</html>
