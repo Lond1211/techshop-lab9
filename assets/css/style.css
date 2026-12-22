@@ -678,3 +678,98 @@ legend {
     font-size: 0.875rem;
     font-weight: 600;
 }
+/* ===== ЛР №17: панель керування каталогом ===== */
+.catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin: 20px 0 8px;
+  }
+  
+  .toolbar-control {
+    padding: 10px 12px;
+    min-width: 170px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  
+  #searchInput {
+    flex: 1 1 240px;
+  }
+  
+  .price-control {
+    min-width: 120px;
+    width: 130px;
+  }
+  
+  .page-size-control {
+    min-width: 140px;
+  }
+  
+  .btn-secondary {
+    padding: 10px 14px;
+    background-color: var(--bg-card);
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: none;
+    box-shadow: none;
+  }
+  
+  .catalog-info {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  
+  .product-rating {
+    font-size: 0.9rem;
+    color: var(--accent-color);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  
+  /* ===== ЛР №17: пагінація ===== */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 28px 0;
+  }
+  
+  .pagination:empty {
+    display: none;
+  }
+  
+  .page-btn {
+    min-width: 40px;
+    padding: 8px 12px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .page-btn:hover:not(:disabled) {
+    border-color: var(--accent-color);
+  }
+  
+  .page-btn.is-active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  
+  .page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
