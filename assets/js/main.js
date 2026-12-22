@@ -1,14 +1,15 @@
-// Старий локальний масив products більше не використовується — товари завантажуються з FakeStoreAPI.
-// const products = [...];
-
 const API_URL = "https://fakestoreapi.com/products?limit=8";
 const CART_STORAGE_KEY = "techshop_cart";
+const FAVORITES_STORAGE_KEY = "techshop_favorites";
 
 let globalStoreProducts = [];
 let cart = loadCart();
+let favorites = loadFavorites();
 
 const container =
   document.querySelector(".product-grid") || document.querySelector(".products-grid");
+const favoritesZone = document.getElementById("favoritesZone");
+const favoritesList = document.getElementById("favoritesList");
 const cartButton = document.querySelector(".btn-cart");
 const cartOverlay = document.getElementById("cartOverlay");
 const closeBtn = document.getElementById("closeCartBtn");
@@ -29,7 +30,6 @@ async function fetchProducts() {
     }
 
     const realProducts = await response.json();
-    // console.log("Дані з сервера:", realProducts);
     return realProducts;
   } catch (error) {
     console.error("Помилка завантаження товарів:", error.message);
@@ -37,13 +37,17 @@ async function fetchProducts() {
   }
 }
 
-function loadCart() {
+function loadStorageArray(key) {
   try {
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     return saved ? JSON.parse(saved) : [];
   } catch {
     return [];
   }
+}
+
+function loadCart() {
+  return loadStorageArray(CART_STORAGE_KEY);
 }
 
 function saveCart() {
@@ -54,6 +58,31 @@ function saveCart() {
   }
 }
 
+function loadFavorites() {
+  return loadStorageArray(FAVORITES_STORAGE_KEY);
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+  } catch {
+    // Ігноруємо помилки сховища
+  }
+}
+
+function renderFavorites() {
+  if (!favoritesList) return;
+
+  if (favorites.length === 0) {
+    favoritesList.innerHTML = "";
+    return;
+  }
+
+  favoritesList.innerHTML = favorites
+    .map((item) => `<div class="fav-item">Товар #${item.id} — ${item.title}</div>`)
+    .join("");
+}
+
 function renderProducts(items, targetElement) {
   if (!targetElement) return;
 
@@ -61,7 +90,7 @@ function renderProducts(items, targetElement) {
     .map((product) => {
       const altText = String(product.title).replace(/"/g, "&quot;");
       return `
-        <article class="product-card" data-category="${product.category}">
+        <article class="product-card" draggable="true" data-id="${product.id}" data-category="${product.category}">
           <img src="${product.image}" alt="${altText}">
           <h3>${product.title}</h3>
           <p>${product.description}</p>
@@ -164,6 +193,7 @@ function updateUI() {
   }
 
   renderCartItems();
+  renderFavorites();
 
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", calculateTotal(), "$");
@@ -211,7 +241,58 @@ if (container) {
     const productId = Number(buyButton.dataset.id);
     const selectedProduct = globalStoreProducts.find((p) => p.id === productId);
 
+    console.log("Клік по товару з ID:", productId);
     addToCart(selectedProduct);
+  });
+
+  container.addEventListener("dragstart", (event) => {
+    const card = event.target.closest(".product-card");
+    if (!card) return;
+
+    event.dataTransfer.setData("text/plain", card.dataset.id);
+    event.dataTransfer.effectAllowed = "copy";
+    card.classList.add("dragging");
+  });
+
+  container.addEventListener("dragend", (event) => {
+    const card = event.target.closest(".product-card");
+    if (!card) return;
+
+    card.classList.remove("dragging");
+  });
+}
+
+if (favoritesZone) {
+  favoritesZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    favoritesZone.classList.add("drag-over");
+  });
+
+  favoritesZone.addEventListener("dragleave", (event) => {
+    if (!favoritesZone.contains(event.relatedTarget)) {
+      favoritesZone.classList.remove("drag-over");
+    }
+  });
+
+  favoritesZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    favoritesZone.classList.remove("drag-over");
+
+    const productId = Number(event.dataTransfer.getData("text/plain"));
+    if (!productId) return;
+
+    const product = globalStoreProducts.find((p) => p.id === productId);
+    const exists = favorites.some((fav) => fav.id === productId);
+
+    if (!exists) {
+      favorites.push({
+        id: productId,
+        title: product ? product.title : `Товар #${productId}`,
+      });
+      saveFavorites();
+      renderFavorites();
+    }
   });
 }
 

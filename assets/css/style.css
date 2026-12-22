@@ -581,3 +581,51 @@ legend {
     border-top: 1px solid #e5e7eb;
     flex-wrap: wrap;
 }
+.product-card[draggable="true"] {
+    cursor: grab;
+}
+
+.product-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.98);
+    cursor: grabbing;
+}
+
+.favorites-zone {
+    border: 2px dashed #cbd5e1;
+    background-color: #f8fafc;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.favorites-zone p {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.favorites-zone.drag-over {
+    background-color: #eff6ff;
+    border-color: var(--primary-color);
+}
+
+.favorites-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.fav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    color: var(--text-dark);
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
