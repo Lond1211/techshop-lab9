@@ -104,7 +104,23 @@
             </form>
         </div>
     </footer>
+    <div class="modal-overlay hidden" id="cartOverlay" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2 id="cartModalTitle">Ваш Кошик</h2>
+                <button type="button" class="close-btn" id="closeCartBtn" aria-label="Закрити кошик">&times;</button>
+            </div>
 
+            <div class="cart-items" id="cartItemsContainer">
+                <p>Кошик порожній.</p>
+            </div>
+
+            <div class="modal-footer">
+                <h3>Разом: <span id="cartTotalSum">0</span> грн</h3>
+                <a href="checkout.html" class="btn btn-primary" id="checkoutBtn">Оформити замовлення</a>
+            </div>
+        </div>
+    </div>
     <script src="./assets/js/main.js" type="module"></script>
 </body>
 

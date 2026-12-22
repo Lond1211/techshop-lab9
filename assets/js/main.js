@@ -60,25 +60,23 @@ let cart = loadCart();
 
 const container =
   document.querySelector(".product-grid") || document.querySelector(".products-grid");
+const cartButton = document.querySelector(".btn-cart");
+const cartOverlay = document.getElementById("cartOverlay");
+const closeBtn = document.getElementById("closeCartBtn");
+const cartItemsContainer = document.getElementById("cartItemsContainer");
+const cartTotalSum = document.getElementById("cartTotalSum");
 const priceFormatter = new Intl.NumberFormat("uk-UA");
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function fetchProducts(shouldFail = false) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      await delay(1500);
-      if (shouldFail) {
-        reject(new Error("Не вдалося підключитися до бази даних"));
-        return;
-      }
-      resolve(products);
-    } catch (err) {
-      reject(err);
-    }
-  });
+async function fetchProducts(shouldFail = false) {
+  await delay(1500);
+  if (shouldFail) {
+    throw new Error("Не вдалося підключитися до бази даних");
+  }
+  return products;
 }
 
 function loadCart() {
@@ -133,8 +131,62 @@ function addToCart(product) {
   updateUI();
 }
 
+function changeQuantity(productId, delta) {
+  const item = cart.find((entry) => entry.id === productId);
+  if (!item) return;
+
+  item.quantity += delta;
+  if (item.quantity <= 0) {
+    cart = cart.filter((entry) => entry.id !== productId);
+  }
+
+  saveCart();
+  updateUI();
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter((entry) => entry.id !== productId);
+  saveCart();
+  updateUI();
+}
+
 function calculateTotal() {
   return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+}
+
+function renderCartItems() {
+  const total = calculateTotal();
+
+  if (cartTotalSum) {
+    cartTotalSum.textContent = priceFormatter.format(total);
+  }
+
+  if (!cartItemsContainer) return;
+
+  if (cart.length === 0) {
+    cartItemsContainer.innerHTML = "<p>Кошик порожній.</p>";
+    return;
+  }
+
+  cartItemsContainer.innerHTML = cart
+    .map(
+      (item) => `
+        <div class="cart-item" data-id="${item.id}">
+          <img src="${item.image}" alt="${item.alt}">
+          <div>
+            <div class="cart-item-title">${item.title}</div>
+            <div class="cart-item-price">${priceFormatter.format(item.price)} грн × ${item.quantity}</div>
+          </div>
+          <div class="cart-item-controls">
+            <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="Зменшити кількість">−</button>
+            <span>${item.quantity}</span>
+            <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}" aria-label="Збільшити кількість">+</button>
+            <button type="button" class="remove-btn" data-action="remove" data-id="${item.id}" aria-label="Видалити товар">&times;</button>
+          </div>
+        </div>
+      `
+    )
+    .join("");
 }
 
 function updateUI() {
@@ -145,8 +197,23 @@ function updateUI() {
     cartCounter.textContent = totalItems;
   }
 
+  renderCartItems();
+
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", calculateTotal(), "грн");
+}
+
+function openCartModal(event) {
+  if (event) event.preventDefault();
+  if (!cartOverlay) return;
+
+  cartOverlay.classList.remove("hidden");
+  renderCartItems();
+}
+
+function closeCartModal() {
+  if (!cartOverlay) return;
+  cartOverlay.classList.add("hidden");
 }
 
 async function initShop() {
@@ -165,6 +232,7 @@ async function initShop() {
     if (container) {
       container.innerHTML = `<p class="error">Помилка: ${error.message}</p>`;
     }
+    console.error(error);
   }
 }
 
@@ -177,6 +245,42 @@ if (container) {
     const selectedProduct = products.find((p) => p.id === productId);
 
     addToCart(selectedProduct);
+  });
+}
+
+if (cartButton) {
+  cartButton.addEventListener("click", openCartModal);
+}
+
+if (closeBtn) {
+  closeBtn.addEventListener("click", closeCartModal);
+}
+
+if (cartOverlay) {
+  cartOverlay.addEventListener("click", (event) => {
+    if (event.target === cartOverlay) {
+      closeCartModal();
+    }
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && cartOverlay && !cartOverlay.classList.contains("hidden")) {
+    closeCartModal();
+  }
+});
+
+if (cartItemsContainer) {
+  cartItemsContainer.addEventListener("click", (event) => {
+    const actionBtn = event.target.closest("[data-action]");
+    if (!actionBtn) return;
+
+    const productId = Number(actionBtn.dataset.id);
+    const action = actionBtn.dataset.action;
+
+    if (action === "inc") changeQuantity(productId, 1);
+    if (action === "dec") changeQuantity(productId, -1);
+    if (action === "remove") removeFromCart(productId);
   });
 }
 
