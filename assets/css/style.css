@@ -386,11 +386,14 @@ legend {
 .form-group select,
 .form-group textarea,
 #checkoutOrderForm input,
+#checkoutOrderForm select,
+#checkoutOrderForm textarea,
 #searchInput {
     padding: 0.7rem;
     border: 1px solid var(--border-color);
     border-radius: 6px;
     font-size: 1rem;
+    font-family: inherit;
     background-color: var(--bg-card);
     color: var(--text-main);
     transition: border-color 0.3s, background-color 0.3s;
@@ -530,7 +533,7 @@ legend {
     border: 1px solid var(--border-color);
     width: 90%;
     max-width: 540px;
-    max-height: 80vh;
+    max-height: 85vh;
     overflow-y: auto;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
@@ -678,6 +681,7 @@ legend {
     font-size: 0.875rem;
     font-weight: 600;
 }
+
 /* ===== ЛР №17: панель керування каталогом ===== */
 .catalog-toolbar {
     display: flex;
@@ -685,9 +689,9 @@ legend {
     gap: 12px;
     align-items: center;
     margin: 20px 0 8px;
-  }
-  
-  .toolbar-control {
+}
+
+.toolbar-control {
     padding: 10px 12px;
     min-width: 170px;
     background-color: var(--bg-card);
@@ -695,22 +699,22 @@ legend {
     border: 1px solid var(--border-color);
     border-radius: 6px;
     font-size: 14px;
-  }
-  
-  #searchInput {
+}
+
+#searchInput {
     flex: 1 1 240px;
-  }
-  
-  .price-control {
+}
+
+.price-control {
     min-width: 120px;
     width: 130px;
-  }
-  
-  .page-size-control {
+}
+
+.page-size-control {
     min-width: 140px;
-  }
-  
-  .btn-secondary {
+}
+
+.btn-secondary {
     padding: 10px 14px;
     background-color: var(--bg-card);
     color: var(--text-main) !important;
@@ -719,35 +723,35 @@ legend {
     cursor: pointer;
     text-transform: none;
     box-shadow: none;
-  }
-  
-  .catalog-info {
+}
+
+.catalog-info {
     margin: 0 0 16px;
     color: var(--text-muted);
     font-size: 14px;
-  }
-  
-  .product-rating {
+}
+
+.product-rating {
     font-size: 0.9rem;
     color: var(--accent-color);
     font-weight: 600;
     margin-bottom: 10px;
-  }
-  
-  /* ===== ЛР №17: пагінація ===== */
-  .pagination {
+}
+
+/* ===== ЛР №17: пагінація ===== */
+.pagination {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 6px;
     margin: 28px 0;
-  }
-  
-  .pagination:empty {
+}
+
+.pagination:empty {
     display: none;
-  }
-  
-  .page-btn {
+}
+
+.page-btn {
     min-width: 40px;
     padding: 8px 12px;
     background-color: var(--bg-card);
@@ -756,20 +760,45 @@ legend {
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
-  }
-  
-  .page-btn:hover:not(:disabled) {
+}
+
+.page-btn:hover:not(:disabled) {
     border-color: var(--accent-color);
-  }
-  
-  .page-btn.is-active {
+}
+
+.page-btn.is-active {
     background-color: var(--accent-color);
     border-color: var(--accent-color);
     color: #ffffff;
     font-weight: 600;
-  }
-  
-  .page-btn:disabled {
+}
+
+.page-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-  }
+}
+
+/* ===== ЛР №18: попередній перегляд DTO ===== */
+.dto-preview-box {
+    margin-top: 16px;
+    padding: 10px 12px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+.dto-preview-box summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.dto-preview-code {
+    margin: 10px 0 0;
+    max-height: 220px;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
