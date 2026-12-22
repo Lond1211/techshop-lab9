@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -8,22 +10,44 @@
     --primary-color: #2563eb;
     --primary-hover: #1d4ed8;
     --accent-color: #f59e0b;
-    --text-dark: #1f2937;
-    --text-light: #6b7280;
+    --bg-primary: #f8f9fa;
     --bg-color: #f9fafb;
+    --bg-card: #ffffff;
+    --text-dark: #1f2937;
+    --text-main: #212529;
+    --text-light: #6b7280;
+    --text-muted: #6c757d;
+    --border-color: #e5e7eb;
+    --modal-bg: rgba(0, 0, 0, 0.55);
     --font-main: "Inter", sans-serif;
+}
+
+html.dark-theme,
+body.dark-theme {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --bg-primary: #121212;
+    --bg-color: #121212;
+    --bg-card: #1e1e1e;
+    --text-dark: #f1f3f5;
+    --text-main: #f1f3f5;
+    --text-light: #adb5bd;
+    --text-muted: #adb5bd;
+    --border-color: #343a40;
+    --modal-bg: rgba(0, 0, 0, 0.85);
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
     font-family: var(--font-main);
     background-color: var(--bg-color);
-    color: var(--text-dark);
+    color: var(--text-main);
     line-height: 1.6;
     font-size: 16px;
-}
-
-html {
-    scroll-behavior: smooth;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 a {
@@ -57,9 +81,7 @@ a:hover {
     box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
 }
 
-
 /* Стилізація кнопки кошика з іконкою */
-
 .btn-cart {
     display: flex;
     align-items: center;
@@ -68,22 +90,45 @@ a:hover {
     font-size: 0.9rem;
 }
 
+/* Кнопка перемикання теми */
+.btn-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-theme:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 1rem 5%;
-    background-color: white;
+    background-color: var(--bg-card);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     position: sticky;
     top: 0;
     z-index: 1000;
+    transition: background-color 0.3s ease;
 }
 
 header nav {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
 }
 
 header nav ul {
@@ -103,9 +148,7 @@ header nav ul li a:hover {
     color: var(--primary-color);
 }
 
-
 /* Кнопка Гамбургера (схована на десктопах) */
-
 .menu-toggle {
     display: none;
     background: none;
@@ -115,7 +158,7 @@ header nav ul li a:hover {
     padding: 5px;
 }
 
-.menu-toggle hover {
+.menu-toggle:hover {
     color: var(--primary-color);
 }
 
@@ -148,16 +191,16 @@ header nav ul li a:hover {
 }
 
 .sidebar {
-    background: white;
+    background: var(--bg-card);
     padding: 25px;
     border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border-color);
     height: fit-content;
 }
 
 .sidebar h3 {
     margin-bottom: 20px;
-    border-bottom: 2px solid var(--bg-color);
+    border-bottom: 2px solid var(--bg-primary);
     padding-bottom: 10px;
 }
 
@@ -185,16 +228,17 @@ header nav ul li a:hover {
 .product-card {
     display: flex;
     flex-direction: column;
-    background: white;
+    background: var(--bg-card);
+    color: var(--text-main);
     padding: 20px;
     border-radius: 12px;
-    border: 1px solid #e5e7eb;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
 
 .product-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
 }
 
 .product-card img {
@@ -242,9 +286,7 @@ footer {
     gap: 15px;
 }
 
-
 /* Соцмережі з Inline SVG */
-
 .social-links {
     display: flex;
     gap: 15px;
@@ -266,7 +308,6 @@ footer {
     width: 20px;
     height: 20px;
     fill: #9ca3af;
-    /* Початковий колір іконок */
     transition: fill 0.3s;
 }
 
@@ -276,7 +317,6 @@ footer {
 
 .social-links a:hover svg {
     fill: #ffffff;
-    /* Міняємо колір самого SVG при ховері */
 }
 
 .newsletter {
@@ -298,9 +338,7 @@ footer {
     color: white;
 }
 
-
 /* Оформлення замовлення */
-
 .checkout-section {
     padding: 2rem 0;
 }
@@ -308,7 +346,7 @@ footer {
 .checkout-form {
     max-width: 600px;
     margin: 0 auto;
-    background: #f9f9f9;
+    background: var(--bg-card);
     padding: 2rem;
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -320,17 +358,17 @@ footer {
 }
 
 fieldset {
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     padding: 1.5rem;
     margin-bottom: 2rem;
     border-radius: 6px;
-    background: #ffffff;
+    background: var(--bg-card);
 }
 
 legend {
     font-weight: 700;
     padding: 0 0.5rem;
-    color: #333;
+    color: var(--text-main);
 }
 
 .form-group {
@@ -346,12 +384,16 @@ legend {
 
 .form-group input,
 .form-group select,
-.form-group textarea {
+.form-group textarea,
+#checkoutOrderForm input,
+#searchInput {
     padding: 0.7rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
     font-size: 1rem;
-    transition: border-color 0.3s;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    transition: border-color 0.3s, background-color 0.3s;
 }
 
 .form-radio,
@@ -379,7 +421,7 @@ legend {
 .btn-submit {
     width: 100%;
     padding: 1rem;
-    background-color: #007bff;
+    background-color: var(--primary-color);
     color: white;
     border: none;
     border-radius: 5px;
@@ -389,12 +431,10 @@ legend {
 }
 
 .btn-submit:hover {
-    background-color: #0056b3;
+    background-color: var(--primary-hover);
 }
 
-
 /* --- Медіа-запити --- */
-
 @media screen and (max-width: 992px) {
     .page-layout {
         grid-template-columns: 200px 1fr;
@@ -404,17 +444,20 @@ legend {
 @media screen and (max-width: 768px) {
     header {
         flex-direction: row;
-        /* Залишаємо в рядок, щоб бренд та бургер були на одній лінії */
         justify-content: space-between;
         padding: 1rem 5%;
     }
+    header nav {
+        gap: 0.6rem;
+    }
     header nav ul {
         display: none;
-        /* Ховаємо меню на мобільних за умовою лаби */
     }
     .menu-toggle {
         display: block;
-        /* Показуємо кнопку бургера */
+    }
+    .btn-theme .theme-text {
+        display: none;
     }
     .hero h2 {
         font-size: 2rem;
@@ -431,45 +474,47 @@ legend {
         align-items: flex-start;
     }
 }
+
 .loader-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 3rem;
-  }
-  
-  .spinner {
+}
+
+.spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid #f3f3f3;
+    border: 4px solid var(--border-color);
     border-top: 4px solid var(--primary-color, #2563eb);
     border-radius: 50%;
     animation: spin 1s linear infinite;
-  }
-  
-  @keyframes spin {
+}
+
+@keyframes spin {
     0% {
-      transform: rotate(0deg);
+        transform: rotate(0deg);
     }
     100% {
-      transform: rotate(360deg);
+        transform: rotate(360deg);
     }
-  }
-  
-  .hidden {
+}
+
+.hidden {
     display: none !important;
-  }
-  
-  .error {
+}
+
+.error {
     color: #dc2626;
     padding: 1.5rem 0;
     font-weight: 600;
-  }
-  .modal-overlay {
+}
+
+.modal-overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-color: var(--modal-bg);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -478,9 +523,11 @@ legend {
 }
 
 .modal-window {
-    background: #ffffff;
+    background: var(--bg-card);
+    color: var(--text-main);
     padding: 2rem;
     border-radius: 12px;
+    border: 1px solid var(--border-color);
     width: 90%;
     max-width: 540px;
     max-height: 80vh;
@@ -494,7 +541,7 @@ legend {
     align-items: center;
     margin-bottom: 1.25rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .close-btn {
@@ -523,7 +570,7 @@ legend {
     gap: 0.75rem;
     align-items: center;
     padding: 0.75rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
 }
 
@@ -552,8 +599,8 @@ legend {
 
 .qty-btn,
 .remove-btn {
-    border: 1px solid #d1d5db;
-    background: #f9fafb;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
     color: var(--text-dark);
     border-radius: 6px;
     min-width: 28px;
@@ -578,9 +625,10 @@ legend {
     align-items: center;
     gap: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border-color);
     flex-wrap: wrap;
 }
+
 .product-card[draggable="true"] {
     cursor: grab;
 }
@@ -592,8 +640,9 @@ legend {
 }
 
 .favorites-zone {
-    border: 2px dashed #cbd5e1;
-    background-color: #f8fafc;
+    border: 2px dashed var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-main);
     border-radius: 12px;
     padding: 1rem 1.25rem;
     margin-bottom: 1.5rem;
@@ -607,7 +656,7 @@ legend {
 }
 
 .favorites-zone.drag-over {
-    background-color: #eff6ff;
+    background-color: rgba(37, 99, 235, 0.08);
     border-color: var(--primary-color);
 }
 
@@ -621,8 +670,8 @@ legend {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: #ffffff;
-    border: 1px solid #dbeafe;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
     color: var(--text-dark);
     padding: 0.35rem 0.7rem;
     border-radius: 999px;

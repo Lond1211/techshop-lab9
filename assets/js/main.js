@@ -1,40 +1,77 @@
-// Старий локальний масив products більше не використовується — товари завантажуються з FakeStoreAPI.
-// const products = [...];
-
 const API_URL = "https://fakestoreapi.com/products?limit=8";
 const CART_STORAGE_KEY = "techshop_cart";
 const FAVORITES_STORAGE_KEY = "techshop_favorites";
+const THEME_STORAGE_KEY = "techshop_theme";
+const DRAFT_ORDER_KEY = "techshop_order_draft";
 
 let globalStoreProducts = [];
-let cart = loadCart();
-let favorites = loadFavorites();
+let cart = loadCartFromStorage();
+let favoriteProductIds = loadFavoritesFromStorage();
 
 const container =
   document.querySelector(".product-grid") || document.querySelector(".products-grid");
 const searchInput = document.getElementById("searchInput");
 const searchResultCount = document.getElementById("searchResultCount");
 const favoritesZone = document.getElementById("favoritesZone");
-const favoritesList = document.getElementById("favoritesList");
 const cartButton = document.querySelector(".btn-cart");
 const cartOverlay = document.getElementById("cartOverlay");
 const closeBtn = document.getElementById("closeCartBtn");
 const cartItemsContainer = document.getElementById("cartItemsContainer");
 const cartTotalSum = document.getElementById("cartTotalSum");
 const orderForm = document.getElementById("checkoutOrderForm");
+const themeToggleBtn = document.getElementById("themeToggleBtn");
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
+// --- Тема оформлення (localStorage + системні налаштування) ---
+function applyTheme(themeName) {
+  const isDark = themeName === "dark";
+  document.documentElement.classList.toggle("dark-theme", isDark);
+  document.body.classList.toggle("dark-theme", isDark);
+
+  const themeIcon = themeToggleBtn?.querySelector(".theme-icon");
+  const themeText = themeToggleBtn?.querySelector(".theme-text");
+
+  if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+  if (themeText) themeText.textContent = isDark ? "Світла тема" : "Темна тема";
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === "dark" || savedTheme === "light") {
+    applyTheme(savedTheme);
+    return;
+  }
+
+  const prefersDark =
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(prefersDark ? "dark" : "light");
+}
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch (error) {
+      console.error("Помилка збереження теми:", error);
+    }
+  });
+}
+
+initTheme();
+
+// --- Завантаження товарів ---
 async function fetchProducts() {
   try {
     const response = await fetch(API_URL);
-
     if (!response.ok) {
       throw new Error(`HTTP помилка: ${response.status}`);
     }
-
     return await response.json();
   } catch (error) {
     console.error("Помилка завантаження товарів:", error.message);
@@ -42,52 +79,139 @@ async function fetchProducts() {
   }
 }
 
-function loadStorageArray(key) {
+// --- Кошик (localStorage) ---
+function loadCartFromStorage() {
+  const rawData = localStorage.getItem(CART_STORAGE_KEY);
+  if (!rawData) return [];
+
   try {
-    const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : [];
-  } catch {
+    const parsedCart = JSON.parse(rawData);
+    return Array.isArray(parsedCart) ? parsedCart : [];
+  } catch (error) {
+    console.error("Помилка парсингу кошика з localStorage:", error);
+    localStorage.removeItem(CART_STORAGE_KEY);
     return [];
   }
 }
 
-function loadCart() {
-  return loadStorageArray(CART_STORAGE_KEY);
-}
-
-function saveCart() {
+function saveCartToStorage() {
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-  } catch {
-    // Ігноруємо помилки сховища
+  } catch (error) {
+    console.error("Помилка збереження кошика у Web Storage:", error);
   }
 }
 
-function loadFavorites() {
-  return loadStorageArray(FAVORITES_STORAGE_KEY);
+function clearCart() {
+  cart = [];
+  localStorage.removeItem(CART_STORAGE_KEY);
+  updateCartSummary();
+  renderCartItems();
 }
 
-function saveFavorites() {
+// --- Обране / Favorites (localStorage) ---
+function loadFavoritesFromStorage() {
   try {
-    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
-  } catch {
-    // Ігноруємо помилки сховища
+    const rawData = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    if (!rawData) return [];
+    const parsed = JSON.parse(rawData);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((entry) => (typeof entry === "object" && entry !== null ? Number(entry.id) : Number(entry))).filter(Boolean);
+  } catch (error) {
+    console.error("Помилка завантаження Favorites:", error);
+    return [];
   }
 }
 
-function renderFavorites() {
-  if (!favoritesList) return;
+function saveFavoritesToStorage() {
+  try {
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteProductIds));
+  } catch (error) {
+    console.error("Помилка збереження Favorites:", error);
+  }
+}
 
-  if (favorites.length === 0) {
-    favoritesList.innerHTML = "";
+function renderFavoritesZone() {
+  if (!favoritesZone) return;
+
+  if (favoriteProductIds.length === 0) {
+    favoritesZone.innerHTML = '<p class="empty-fav">Перетягніть сюди товари в Улюблене</p>';
     return;
   }
 
-  favoritesList.innerHTML = favorites
-    .map((item) => `<div class="fav-item">Товар #${item.id} — ${item.title}</div>`)
-    .join("");
+  const favoriteItems = globalStoreProducts.filter((product) =>
+    favoriteProductIds.includes(Number(product.id))
+  );
+
+  const chipsHtml =
+    favoriteItems.length > 0
+      ? favoriteItems
+          .map(
+            (item) => `
+              <span class="fav-chip" style="background: var(--bg-primary); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                ${String(item.title).slice(0, 22)}${item.title.length > 22 ? "..." : ""}
+                <button type="button" class="btn-remove-fav" data-id="${item.id}" style="border:none; background:none; cursor:pointer; color:#dc2626; font-weight:700;">&times;</button>
+              </span>
+            `
+          )
+          .join("")
+      : favoriteProductIds
+          .map(
+            (id) => `
+              <span class="fav-chip" style="background: var(--bg-primary); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                Товар #${id}
+                <button type="button" class="btn-remove-fav" data-id="${id}" style="border:none; background:none; cursor:pointer; color:#dc2626; font-weight:700;">&times;</button>
+              </span>
+            `
+          )
+          .join("");
+
+  favoritesZone.innerHTML = `
+    <p class="empty-fav">Перетягніть сюди товари в Улюблене</p>
+    <h4>Обрані товари (${favoriteProductIds.length}):</h4>
+    <div class="fav-chips" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">${chipsHtml}</div>
+  `;
 }
 
+// --- Чернетка форми замовлення (sessionStorage) ---
+function saveOrderFormDraft() {
+  if (!orderForm) return;
+
+  const draftData = {
+    clientName: document.getElementById("clientName")?.value || "",
+    clientPhone: document.getElementById("clientPhone")?.value || "",
+    clientEmail: document.getElementById("clientEmail")?.value || "",
+    orderPromo: document.getElementById("orderPromo")?.value || "",
+  };
+
+  try {
+    sessionStorage.setItem(DRAFT_ORDER_KEY, JSON.stringify(draftData));
+  } catch (error) {
+    console.error("Помилка збереження чернетки замовлення:", error);
+  }
+}
+
+function restoreOrderFormDraft() {
+  const rawDraft = sessionStorage.getItem(DRAFT_ORDER_KEY);
+  if (!rawDraft || !orderForm) return;
+
+  try {
+    const draft = JSON.parse(rawDraft);
+    const nameEl = document.getElementById("clientName");
+    const phoneEl = document.getElementById("clientPhone");
+    const emailEl = document.getElementById("clientEmail");
+    const promoEl = document.getElementById("orderPromo");
+
+    if (nameEl && draft.clientName) nameEl.value = draft.clientName;
+    if (phoneEl && draft.clientPhone) phoneEl.value = draft.clientPhone;
+    if (emailEl && draft.clientEmail) emailEl.value = draft.clientEmail;
+    if (promoEl && draft.orderPromo) promoEl.value = draft.orderPromo;
+  } catch (error) {
+    console.error("Помилка відновлення чернетки замовлення:", error);
+  }
+}
+
+// --- Рендеринг каталогу та кошика ---
 function renderProducts(productsToDisplay, targetElement = container) {
   if (!targetElement) return;
 
@@ -114,13 +238,13 @@ function renderProducts(productsToDisplay, targetElement = container) {
   targetElement.innerHTML = htmlString;
 }
 
-function addToCart(product) {
+function addToCart(productId) {
+  const product = globalStoreProducts.find((item) => item.id === Number(productId));
   if (!product) return;
 
-  const existingItem = cart.find((item) => item.id === product.id);
-
-  if (existingItem) {
-    existingItem.quantity += 1;
+  const existingCartItem = cart.find((item) => item.id === product.id);
+  if (existingCartItem) {
+    existingCartItem.quantity += 1;
   } else {
     cart.push({
       id: product.id,
@@ -132,27 +256,30 @@ function addToCart(product) {
     });
   }
 
-  saveCart();
-  updateUI();
+  saveCartToStorage();
+  updateCartSummary();
+  renderCartItems();
 }
 
-function changeQuantity(productId, delta) {
-  const item = cart.find((entry) => entry.id === productId);
-  if (!item) return;
+function changeCartQuantity(productId, delta) {
+  const itemIndex = cart.findIndex((item) => item.id === Number(productId));
+  if (itemIndex === -1) return;
 
-  item.quantity += delta;
-  if (item.quantity <= 0) {
-    cart = cart.filter((entry) => entry.id !== productId);
+  cart[itemIndex].quantity += delta;
+  if (cart[itemIndex].quantity <= 0) {
+    cart.splice(itemIndex, 1);
   }
 
-  saveCart();
-  updateUI();
+  saveCartToStorage();
+  updateCartSummary();
+  renderCartItems();
 }
 
 function removeFromCart(productId) {
-  cart = cart.filter((entry) => entry.id !== productId);
-  saveCart();
-  updateUI();
+  cart = cart.filter((entry) => entry.id !== Number(productId));
+  saveCartToStorage();
+  updateCartSummary();
+  renderCartItems();
 }
 
 function calculateTotal() {
@@ -179,7 +306,6 @@ function updateCartSummary() {
 
 function renderCartItems() {
   updateCartSummary();
-
   if (!cartItemsContainer) return;
 
   if (cart.length === 0) {
@@ -191,7 +317,7 @@ function renderCartItems() {
     .map(
       (item) => `
         <div class="cart-item" data-id="${item.id}">
-          <img src="${item.image}" alt="${item.alt}">
+          <img src="${item.image}" alt="${item.alt || item.title}">
           <div>
             <div class="cart-item-title">${item.title}</div>
             <div class="cart-item-price">$${priceFormatter.format(item.price)} × ${item.quantity}</div>
@@ -211,7 +337,7 @@ function renderCartItems() {
 function updateUI() {
   const subtotal = updateCartSummary();
   renderCartItems();
-  renderFavorites();
+  renderFavoritesZone();
 
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", subtotal, "$");
@@ -230,6 +356,7 @@ function closeCartModal() {
   cartOverlay.classList.add("hidden");
 }
 
+// --- Валідація та оформлення замовлення ---
 function validateCheckoutForm(name, phone, email) {
   let isValid = true;
 
@@ -297,13 +424,13 @@ function completeCheckoutProcess(name, phone, email, promo) {
   console.log("Замовлення сформовано (JSON Payload):", orderData);
   alert(`Дякуємо, ${name}! Замовлення на суму $${priceFormatter.format(finalAmount)} успішно прийнято.`);
 
-  cart = [];
-  saveCart();
-  updateUI();
+  clearCart();
+  sessionStorage.removeItem(DRAFT_ORDER_KEY);
   if (orderForm) orderForm.reset();
   closeCartModal();
 }
 
+// --- Ініціалізація та події ---
 async function initShop() {
   const loader = document.getElementById("loader");
 
@@ -325,10 +452,15 @@ async function initShop() {
   }
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  updateCartSummary();
+  renderFavoritesZone();
+  restoreOrderFormDraft();
+});
+
 if (searchInput) {
   searchInput.addEventListener("input", (event) => {
     const searchQuery = event.target.value.trim().toLowerCase();
-
     const matchedProducts = globalStoreProducts.filter((product) =>
       String(product.title).toLowerCase().includes(searchQuery)
     );
@@ -346,18 +478,12 @@ if (container) {
   container.addEventListener("click", (event) => {
     const buyButton = event.target.closest(".btn-buy");
     if (!buyButton) return;
-
-    const productId = Number(buyButton.dataset.id);
-    const selectedProduct = globalStoreProducts.find((p) => p.id === productId);
-
-    console.log("Клік по товару з ID:", productId);
-    addToCart(selectedProduct);
+    addToCart(Number(buyButton.dataset.id));
   });
 
   container.addEventListener("dragstart", (event) => {
     const card = event.target.closest(".product-card");
     if (!card) return;
-
     event.dataTransfer.setData("text/plain", card.dataset.id);
     event.dataTransfer.effectAllowed = "copy";
     card.classList.add("dragging");
@@ -366,7 +492,6 @@ if (container) {
   container.addEventListener("dragend", (event) => {
     const card = event.target.closest(".product-card");
     if (!card) return;
-
     card.classList.remove("dragging");
   });
 }
@@ -389,35 +514,30 @@ if (favoritesZone) {
     favoritesZone.classList.remove("drag-over");
 
     const productId = Number(event.dataTransfer.getData("text/plain"));
-    if (!productId) return;
-
-    const product = globalStoreProducts.find((p) => p.id === productId);
-    const exists = favorites.some((fav) => fav.id === productId);
-
-    if (!exists) {
-      favorites.push({
-        id: productId,
-        title: product ? product.title : `Товар #${productId}`,
-      });
-      saveFavorites();
-      renderFavorites();
+    if (productId && !favoriteProductIds.includes(productId)) {
+      favoriteProductIds.push(productId);
+      saveFavoritesToStorage();
+      renderFavoritesZone();
     }
+  });
+
+  favoritesZone.addEventListener("click", (event) => {
+    const removeBtn = event.target.closest(".btn-remove-fav");
+    if (!removeBtn) return;
+
+    const idToRemove = Number(removeBtn.dataset.id);
+    favoriteProductIds = favoriteProductIds.filter((id) => id !== idToRemove);
+    saveFavoritesToStorage();
+    renderFavoritesZone();
   });
 }
 
-if (cartButton) {
-  cartButton.addEventListener("click", openCartModal);
-}
-
-if (closeBtn) {
-  closeBtn.addEventListener("click", closeCartModal);
-}
+if (cartButton) cartButton.addEventListener("click", openCartModal);
+if (closeBtn) closeBtn.addEventListener("click", closeCartModal);
 
 if (cartOverlay) {
   cartOverlay.addEventListener("click", (event) => {
-    if (event.target === cartOverlay) {
-      closeCartModal();
-    }
+    if (event.target === cartOverlay) closeCartModal();
   });
 }
 
@@ -435,33 +555,44 @@ if (cartItemsContainer) {
     const productId = Number(actionBtn.dataset.id);
     const action = actionBtn.dataset.action;
 
-    if (action === "inc") changeQuantity(productId, 1);
-    if (action === "dec") changeQuantity(productId, -1);
+    if (action === "inc") changeCartQuantity(productId, 1);
+    if (action === "dec") changeCartQuantity(productId, -1);
     if (action === "remove") removeFromCart(productId);
   });
 }
 
 if (orderForm) {
+  orderForm.addEventListener("input", saveOrderFormDraft);
+
   orderForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const formData = new FormData(orderForm);
-    const rawName = String(formData.get("clientName") || "");
-    const rawPhone = String(formData.get("clientPhone") || "");
-    const rawEmail = String(formData.get("clientEmail") || "");
-    const rawPromo = String(formData.get("orderPromo") || "");
+    const cleanName = String(formData.get("clientName") || "").trim().replace(/\s+/g, " ");
+    const cleanPhone = String(formData.get("clientPhone") || "").replaceAll(/[\s()-]/g, "");
+    const cleanEmail = String(formData.get("clientEmail") || "").trim().toLowerCase();
+    const cleanPromo = String(formData.get("orderPromo") || "").trim().toUpperCase();
 
-    const cleanName = rawName.trim().replace(/\s+/g, " ");
-    const cleanPhone = rawPhone.replaceAll(/[\s()-]/g, "");
-    const cleanEmail = rawEmail.trim().toLowerCase();
-    const cleanPromo = rawPromo.trim().toUpperCase();
-
-    if (!validateCheckoutForm(cleanName, cleanPhone, cleanEmail)) {
-      return;
-    }
-
+    if (!validateCheckoutForm(cleanName, cleanPhone, cleanEmail)) return;
     completeCheckoutProcess(cleanName, cleanPhone, cleanEmail, cleanPromo);
   });
 }
+
+window.addEventListener("storage", (event) => {
+  if (event.key === CART_STORAGE_KEY) {
+    cart = loadCartFromStorage();
+    updateCartSummary();
+    renderCartItems();
+  }
+
+  if (event.key === THEME_STORAGE_KEY) {
+    applyTheme(event.newValue || "light");
+  }
+
+  if (event.key === FAVORITES_STORAGE_KEY) {
+    favoriteProductIds = loadFavoritesFromStorage();
+    renderFavoritesZone();
+  }
+});
 
 initShop();
